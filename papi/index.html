@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173226">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Un défi pour toi</title>
+<link rel="preload" href="assets/fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23173226'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23e8c66a' font-family='Georgia'%3E%3F%3C/text%3E%3C/svg%3E">
+<script src="config.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<header class="topbar">
+  <ol class="progress" id="progress" aria-label="Progression"></ol>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Activer ou couper le son"><span class="sound-ico" aria-hidden="true"></span><span>Son</span></button>
+</header>
+
+<main class="stage">
+  <!-- 0 · ACCUEIL -->
+  <section class="screen is-active" id="s-home" aria-labelledby="t-home">
+    <div class="locks" id="locksHome" aria-hidden="true"></div>
+    <p class="text quote" data-cfg="accueil"></p>
+    <h1 class="title" id="t-home"><span data-cfg="destinataire">Papi</span>,<br>prêt pour un défi&nbsp;?</h1>
+    <p class="text">Ton cadeau est enfermé dans un coffre.<br>Trois cadenas, trois énigmes.</p>
+    <button class="btn" id="startBtn" type="button">Je relève le défi</button>
+  </section>
+
+  <!-- 1 · VIDÉO -->
+  <section class="screen" id="s-video" aria-labelledby="t-video">
+    <h2 class="title small" id="t-video">Un petit message</h2>
+    <div class="card"><div class="frame" id="videoSlot"></div></div>
+    <button class="btn" data-next type="button">Continuer</button>
+  </section>
+
+  <!-- 2 · ÉNIGMES -->
+  <section class="screen" id="s-quiz" aria-labelledby="t-quiz">
+    <div class="locks" id="locks" aria-hidden="true"></div>
+    <div class="card paper">
+      <p class="kicker" id="qNum">Énigme 1 sur 3</p>
+      <h2 class="question" id="t-quiz"></h2>
+      <div class="answers" id="answers"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 3 · LE COFFRE -->
+  <section class="screen" id="s-chest" aria-labelledby="t-chest">
+    <p class="kicker light">Les trois cadenas sont ouverts</p>
+    <h2 class="title small" id="t-chest">Bravo, <span data-cfg="destinataire">Papi</span>&nbsp;!</h2>
+    <div class="chest" id="chest" aria-hidden="true">
+      <div class="lid"></div>
+      <div class="box"><div class="books" id="books"></div><div class="front"></div><div class="shine"></div></div>
+    </div>
+    <div class="reveal later" id="reveal">
+      <p class="kicker light">Ton cadeau</p>
+      <h2 class="title small" data-cfg="cadeau.titre"></h2>
+      <p class="text" data-cfg="cadeau.phrase"></p>
+    </div>
+    <button class="btn later" id="chestNext" data-next type="button">Un petit mot</button>
+  </section>
+
+  <!-- 4 · FIN -->
+  <section class="screen" id="s-fin" aria-labelledby="t-fin">
+    <div class="card paper letter">
+      <h2 class="sr" id="t-fin">Mon message</h2>
+      <div id="letter"></div>
+      <p class="sign">— <span data-cfg="expediteur">Ton petit-fils</span></p>
+    </div>
+    <button class="btn ghost" id="replay" type="button">Recommencer</button>
+  </section>
+</main>
+<noscript><p class="noscript">Active JavaScript pour ouvrir le coffre.</p></noscript>
+</body>
+</html>

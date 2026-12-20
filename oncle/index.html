@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060f">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Transmission interceptée</title>
+<link rel="preload" href="assets/fonts/orbitron-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/share-tech-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2304060f'/%3E%3Ccircle cx='32' cy='28' r='13' fill='%23e9f1ff'/%3E%3Ccircle cx='27' cy='27' r='3.5' fill='%2304060f'/%3E%3Ccircle cx='37' cy='27' r='3.5' fill='%2304060f'/%3E%3C/svg%3E">
+<script src="config.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<div class="scan" aria-hidden="true"></div>
+
+<header class="topbar">
+  <ol class="progress" id="progress" aria-label="Progression"></ol>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Activer ou couper le son"><span class="sound-ico" aria-hidden="true"></span><span>Son</span></button>
+</header>
+
+<main class="stage">
+
+  <!-- 0 · SIGNAL -->
+  <section class="screen is-active" id="s-signal" aria-labelledby="t-signal">
+    <div class="radar" aria-hidden="true"><i></i></div>
+    <p class="mono blink">Signal inconnu détecté</p>
+    <h1 class="title" id="t-signal">Transmission<br>interceptée</h1>
+    <p class="mono dim">Destinataire : <span data-cfg="destinataire">Tonton</span></p>
+    <button class="btn" id="decode" type="button">Décoder le message</button>
+  </section>
+
+  <!-- 1 · JOURNAL -->
+  <section class="screen" id="s-log" aria-labelledby="t-log">
+    <div class="hud">
+      <p class="mono tag">Journal de bord · <span data-cfg="grade">Capitaine</span></p>
+      <h2 class="sr" id="t-log">Journal de bord</h2>
+      <div class="log" id="log" aria-live="polite"></div>
+    </div>
+    <button class="btn later" id="logNext" type="button">Mettre le cap</button>
+  </section>
+
+  <!-- 2 · ASTÉROÏDES -->
+  <section class="screen" id="s-rocks" aria-labelledby="t-rocks">
+    <p class="mono warn">Alerte : champ d'astéroïdes</p>
+    <h2 class="title small" id="t-rocks">Dégage la route</h2>
+    <div class="field" id="field" aria-label="Touche les astéroïdes pour les détruire"></div>
+    <p class="mono" id="rockCount"></p>
+  </section>
+
+  <!-- 3 · VIDÉO -->
+  <section class="screen" id="s-video" aria-labelledby="t-video">
+    <p class="mono tag">Message vidéo entrant</p>
+    <h2 class="title small" id="t-video">À l'attention du capitaine</h2>
+    <div class="hud"><div class="frame" id="videoSlot"></div></div>
+    <button class="btn" data-next type="button">Continuer</button>
+  </section>
+
+  <!-- 4 · LE COFFRE -->
+  <section class="screen" id="s-lock" aria-labelledby="t-lock">
+    <p class="mono">Coffre récupéré · verrou à trois cadrans</p>
+    <h2 class="title small" id="t-lock">Aligne les trois<br>têtes de mort</h2>
+    <div class="chest-wrap">
+      <svg class="chest" viewBox="0 0 300 200" aria-hidden="true">
+        <rect class="ch-body" x="20" y="80" width="260" height="110" rx="10"/>
+        <path class="ch-lid" id="lid" d="M14 84 C 14 30, 286 30, 286 84 Z"/>
+        <path class="ch-band" d="M20 116 H280 M70 80 V190 M230 80 V190"/>
+      </svg>
+      <div class="dials" id="dials"></div>
+    </div>
+    <p class="mono dim" id="lockHint">Touche chaque cadran pour le faire tourner</p>
+  </section>
+
+  <!-- 5 · RÉVÉLATION -->
+  <section class="screen" id="s-reveal" aria-labelledby="t-reveal">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="books" id="books" aria-hidden="true"></div>
+    <p class="mono tag">Trésor récupéré</p>
+    <h2 class="title" id="t-reveal" data-cfg="cadeau.titre">L'intégrale</h2>
+    <p class="text" data-cfg="cadeau.phrase"></p>
+    <button class="btn" data-next type="button">Dernier message</button>
+  </section>
+
+  <!-- 6 · FIN -->
+  <section class="screen" id="s-fin" aria-labelledby="t-fin">
+    <div class="hud letter">
+      <p class="mono tag">Fin de transmission</p>
+      <h2 class="sr" id="t-fin">Mon message</h2>
+      <div id="letter"></div>
+      <p class="sign">— <span data-cfg="expediteur">Ton neveu</span></p>
+    </div>
+    <button class="btn ghost" id="replay" type="button">Rejouer la mission</button>
+  </section>
+</main>
+<noscript><p class="noscript">Active JavaScript pour décoder le message.</p></noscript>
+</body>
+</html>

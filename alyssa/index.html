@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#efe6d3">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Un moment de calme</title>
+<link rel="preload" href="assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/bungee-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23efe6d3'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%237a9a5a' stroke-width='4'/%3E%3C/svg%3E">
+<script src="config.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body class="calm">
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="sand" aria-hidden="true"></div>
+<div class="rays" aria-hidden="true"><i></i></div>
+
+<header class="topbar">
+  <ol class="progress" id="progress" aria-label="Progression"></ol>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Activer ou couper le son"><span class="sound-ico" aria-hidden="true"></span><span>Son</span></button>
+</header>
+
+<main class="stage">
+
+  <!-- 0 · ACCUEIL ZEN -->
+  <section class="screen is-active" id="s-zen" aria-labelledby="t-zen">
+    <div class="stone" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1 class="zen-title" id="t-zen" data-cfg="zen.accueil">Respire, Alyssa.</h1>
+    <p class="zen-text" data-cfg="zen.sousTitre"></p>
+    <button class="btn zen-btn" id="startZen" type="button">Commencer la méditation</button>
+  </section>
+
+  <!-- 1 · RESPIRATION -->
+  <section class="screen" id="s-breathe" aria-labelledby="t-breathe">
+    <h2 class="sr" id="t-breathe">Respiration</h2>
+    <div class="breath" id="breath"><span id="breathTxt">Prête ?</span></div>
+    <p class="zen-text" id="breathCount"></p>
+  </section>
+
+  <!-- 2 · BONSAÏ -->
+  <section class="screen" id="s-bonsai" aria-labelledby="t-bonsai">
+    <p class="zen-kicker" id="bonsaiKicker">Tu es parfaitement zen. Maintenant, fais pousser ton arbre.</p>
+    <button class="tree-btn" id="treeBtn" type="button" aria-label="Ajouter une brique">
+      <svg viewBox="0 0 240 260" id="tree" aria-hidden="true"></svg>
+    </button>
+    <p class="zen-text" id="treeHint">Touche pour ajouter une brique</p>
+    <div class="reveal-card later" id="gift1">
+      <p class="zen-kicker">Cadeau n°1</p>
+      <h2 class="zen-title small" data-cfg="cadeau1.titre"></h2>
+      <p class="zen-text" data-cfg="cadeau1.phrase"></p>
+    </div>
+    <button class="btn zen-btn later" id="bonsaiNext" type="button">Continuer à méditer</button>
+  </section>
+
+  <!-- 3 · VIDÉO -->
+  <section class="screen" id="s-video" aria-labelledby="t-video">
+    <h2 class="zen-title small" id="t-video">Un petit message</h2>
+    <div class="frame" id="videoSlot"></div>
+    <button class="btn zen-btn" data-next type="button">Continuer</button>
+  </section>
+
+  <!-- 4 · CHAOS : LE COCHON -->
+  <section class="screen" id="s-pig" aria-labelledby="t-pig">
+    <p class="loud small">Bon. Assez de calme.</p>
+    <h2 class="loud" id="t-pig">Le cochon<br>a faim&nbsp;!</h2>
+    <div class="kitchen">
+      <svg viewBox="0 0 320 230" id="kitchen" aria-hidden="true">
+        <ellipse class="plate" cx="110" cy="160" rx="96" ry="44"/>
+        <ellipse class="plate-in" cx="110" cy="156" rx="74" ry="32"/>
+        <path class="white" d="M62 156 C 58 132, 100 124, 118 132 C 140 120, 168 138, 158 158 C 166 176, 120 184, 100 176 C 72 184, 52 172, 62 156 Z"/>
+        <circle class="yolk" id="yolk" cx="110" cy="152" r="17"/>
+        <g id="pig" class="pig">
+          <ellipse class="pig-body" cx="252" cy="120" rx="50" ry="56"/>
+          <path class="pig-ear" d="M218 76 L 210 48 L 236 66 Z M286 76 L 294 48 L 268 66 Z"/>
+          <circle class="pig-eye" cx="236" cy="106" r="5"/><circle class="pig-eye" cx="268" cy="106" r="5"/>
+          <ellipse class="pig-snout" id="snout" cx="252" cy="134" rx="20" ry="15"/>
+          <ellipse class="pig-nostril" cx="245" cy="134" rx="3.5" ry="5"/><ellipse class="pig-nostril" cx="259" cy="134" rx="3.5" ry="5"/>
+          <ellipse class="pig-cheek" cx="222" cy="128" rx="8" ry="5"/><ellipse class="pig-cheek" cx="282" cy="128" rx="8" ry="5"/>
+        </g>
+      </svg>
+      <span class="slurp" id="slurp">SLUUURP</span>
+    </div>
+    <p class="loud-text" id="pigCount">Touche le cochon pour qu'il aspire le jaune</p>
+    <div class="reveal-card loud-card later" id="gift2">
+      <p class="loud small">Cadeau n°2</p>
+      <h2 class="loud mid" data-cfg="cadeau2.titre"></h2>
+      <p class="loud-text" data-cfg="cadeau2.phrase"></p>
+    </div>
+    <button class="btn loud-btn later" id="pigNext" type="button">Et c'est pas fini</button>
+  </section>
+
+  <!-- 5 · CENSURE : LES PORTE-CLÉS -->
+  <section class="screen" id="s-censor" aria-labelledby="t-censor">
+    <p class="loud small">Contenu sensible</p>
+    <h2 class="loud" id="t-censor">Cadeau n°3</h2>
+    <div class="censor-zone">
+      <svg viewBox="0 0 200 240" class="hand" aria-hidden="true">
+        <circle class="ring" cx="100" cy="22" r="16"/>
+        <path class="chain" d="M100 38 V 58"/>
+        <path class="fist" d="M52 150 C 48 128, 56 112, 72 110 L 86 110 L 86 66 C 86 56, 100 56, 100 66 L 100 110 L 116 110 C 132 108, 148 116, 150 132 L 152 170 C 152 200, 130 220, 100 220 C 72 220, 54 200, 52 176 Z"/>
+        <path class="fist-line" d="M78 112 v 34 M118 112 v 30 M134 116 v 26"/>
+        <path class="fist" d="M54 156 C 66 142, 104 146, 116 160 C 110 172, 74 174, 56 168 Z"/>
+      </svg>
+      <div class="bar b1" id="bar1"><span>CENSURÉ</span></div>
+      <div class="bar b2" id="bar2"><span>NON.</span></div>
+      <div class="bar b3" id="bar3"><span>TOUJOURS PAS.</span></div>
+    </div>
+    <button class="btn loud-btn" id="uncensor" type="button">Retirer la censure</button>
+    <div class="reveal-card loud-card later" id="gift3">
+      <h2 class="loud mid" data-cfg="cadeau3.titre"></h2>
+      <p class="loud-text" data-cfg="cadeau3.phrase"></p>
+    </div>
+    <button class="btn loud-btn later" id="censorNext" type="button">Un dernier mot</button>
+  </section>
+
+  <!-- 6 · FIN -->
+  <section class="screen" id="s-fin" aria-labelledby="t-fin">
+    <div class="letter">
+      <h2 class="sr" id="t-fin">Mon message</h2>
+      <div id="letter"></div>
+      <p class="sign">— <span data-cfg="expediteur">Ton frère</span></p>
+    </div>
+    <div class="recap" id="recap"></div>
+    <button class="btn loud-btn ghost" id="replay" type="button">Recommencer</button>
+  </section>
+</main>
+<noscript><p class="noscript">Active JavaScript pour commencer.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f1d1a">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Un carnet pour toi</title>
+<link rel="preload" href="assets/fonts/patrick-hand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2307070f'/%3E%3Cpath d='M14 46 46 14l4 4-32 32-6 2z' fill='%2319f0ff'/%3E%3C/svg%3E">
+<script src="config.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body class="mode-paper">
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <ol class="progress" id="progress" aria-label="Progression"></ol>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Activer ou couper le son"><span class="sound-ico" aria-hidden="true"></span><span>Son</span></button>
+</header>
+
+<main class="stage">
+
+  <!-- 0 · COUVERTURE -->
+  <section class="screen is-active" id="s-cover" aria-labelledby="t-cover">
+    <div class="book" id="book">
+      <div class="pages" aria-hidden="true"><span>?</span></div>
+      <div class="cover">
+        <div class="band" aria-hidden="true"></div>
+        <div class="label">
+          <p class="lbl-small" data-cfg="couverture">Carnet de croquis</p>
+          <h1 class="lbl-name" id="t-cover" data-cfg="destinataire">Diane</h1>
+          <p class="lbl-mention" data-cfg="mention"></p>
+        </div>
+      </div>
+    </div>
+    <button class="btn" id="openBook" type="button">Ouvrir le carnet</button>
+  </section>
+
+  <!-- 1 · CROQUIS -->
+  <section class="screen" id="s-sketch" aria-labelledby="t-sketch">
+    <div class="paper">
+      <p class="scribble" id="mot1" aria-live="polite"></p>
+      <div class="scratch-zone" id="zone">
+      <div class="drawings">
+        <figure class="draw" id="drawHand">
+          <svg viewBox="0 0 200 250" aria-label="Croquis d'une main en bois">
+            <defs>
+              <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="6" fill="#d9b88f"/><line x1="0" y1="0" x2="0" y2="6" stroke="#b48a5c" stroke-width="2"/></pattern>
+            </defs>
+            <path class="wood" d="M72 238 L72 158 C 70 146, 60 126, 56 98 C 54 86, 68 82, 71 94 L78 130 L76 62 C 76 48, 90 48, 90 62 L91 122 L93 44 C 93 30, 108 30, 108 44 L107 122 L111 56 C 112 42, 126 44, 125 58 L121 128 L131 86 C 134 74, 148 78, 145 90 L133 146 C 129 168, 132 196, 128 238"/>
+            <path class="line" d="M72 238 L72 158 C 70 146, 60 126, 56 98 C 54 86, 68 82, 71 94 L78 130 L76 62 C 76 48, 90 48, 90 62 L91 122 L93 44 C 93 30, 108 30, 108 44 L107 122 L111 56 C 112 42, 126 44, 125 58 L121 128 L131 86 C 134 74, 148 78, 145 90 L133 146 C 129 168, 132 196, 128 238"/>
+            <path class="line thin" d="M80 92 h8 M94 84 h11 M111 92 h11 M76 140 c 14 8, 36 8, 52 0 M70 238 h60"/>
+          </svg>
+          <figcaption>La main</figcaption>
+        </figure>
+        <figure class="draw" id="drawDoll">
+          <button class="doll-btn" id="dollBtn" type="button" aria-label="Changer la pose du pantin">
+            <svg viewBox="0 0 200 300" id="doll" aria-hidden="true"></svg>
+          </button>
+          <figcaption>Le pantin <span class="pose-name" id="poseName"></span></figcaption>
+        </figure>
+      </div>
+      <canvas class="scratch" id="scratch" aria-label="Zone à gratter"></canvas>
+      </div>
+      <p class="scratch-hint" id="scratchHint">Frotte la page avec ton doigt</p>
+      <p class="tip later" id="tip" data-cfg="croquis.astuce"></p>
+      <div class="gift-note later" id="giftNote">
+        <p class="kicker">Cadeau n°1</p>
+        <h2 class="sk-title" id="t-sketch" data-cfg="croquis.titre"></h2>
+        <p class="sk-text" data-cfg="croquis.phrase"></p>
+      </div>
+    </div>
+    <button class="btn later" id="tearBtn" type="button">Tourner la page…</button>
+  </section>
+
+  <!-- 2 · VIDÉO (facultative) -->
+  <section class="screen" id="s-video" aria-labelledby="t-video">
+    <h2 class="neon-title" id="t-video">Message entrant</h2>
+    <div class="hud"><div class="frame" id="videoSlot"></div></div>
+    <button class="btn neon" data-next type="button">Continuer</button>
+  </section>
+
+  <!-- 3 · PRESS START -->
+  <section class="screen" id="s-start" aria-labelledby="t-start">
+    <p class="pixel small">Joueur 1 : <span data-cfg="destinataire">Diane</span></p>
+    <h2 class="glitch" id="t-start" data-text="NIVEAU 2">NIVEAU 2</h2>
+    <button class="btn neon blink-btn" id="startBtn" type="button">Press start</button>
+  </section>
+
+  <!-- 4 · COFFRE -->
+  <section class="screen" id="s-loot" aria-labelledby="t-loot">
+    <p class="pixel small">Un coffre légendaire est apparu !</p>
+    <h2 class="neon-title" id="t-loot">Casse-le</h2>
+    <div class="hp" aria-hidden="true"><span id="hpFill"></span></div>
+    <button class="crate" id="crate" type="button" aria-label="Taper sur le coffre">
+      <svg viewBox="0 0 200 170" aria-hidden="true">
+        <rect class="cr-body" x="20" y="62" width="160" height="96" rx="6"/>
+        <path class="cr-lid" d="M14 64 L26 22 H174 L186 64 Z"/>
+        <path class="cr-band" d="M20 92 H180 M92 62 V158 M108 62 V158"/>
+        <rect class="cr-lock" x="86" y="80" width="28" height="30" rx="4"/>
+        <path class="cr-crack" id="crack" d="M60 70 l14 20 -10 14 16 18 -6 22 M140 66 l-12 18 14 12 -16 22 8 20"/>
+      </svg>
+    </button>
+    <p class="pixel tiny" id="lootHint">Tape sur le coffre !</p>
+  </section>
+
+  <!-- 5 · CASQUE -->
+  <section class="screen" id="s-gamer" aria-labelledby="t-gamer">
+    <div class="toast" id="toast" role="status">
+      <svg class="trophy" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0z"/><path d="M14 10H7a6 6 0 0 0 7 9M34 10h7a6 6 0 0 1-7 9M24 26v8M16 42h16l-2-8H18z"/></svg>
+      <div><b data-cfg="gamer.succes">Succès débloqué</b><span data-cfg="gamer.succesNom">Oreilles légendaires</span></div>
+      <em data-cfg="gamer.xp">+1000 XP</em>
+    </div>
+    <p class="pixel small">Cadeau n°2</p>
+    <svg class="headset" viewBox="0 0 240 230" aria-hidden="true">
+      <path class="hs" d="M44 136 C 40 34, 200 34, 196 136"/>
+      <path class="hs" d="M56 132 C 56 58, 184 58, 184 132"/>
+      <rect class="hs cup" x="20" y="112" width="44" height="78" rx="18"/>
+      <rect class="hs cup" x="176" y="112" width="44" height="78" rx="18"/>
+      <rect class="hs pad" x="30" y="124" width="24" height="54" rx="10"/>
+      <rect class="hs pad" x="186" y="124" width="24" height="54" rx="10"/>
+      <path class="hs mic" d="M40 188 C 46 214, 84 222, 108 210"/>
+      <circle class="hs mic" cx="114" cy="207" r="7"/>
+    </svg>
+    <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h2 class="neon-title" id="t-gamer"><span data-cfg="gamer.titre">Un casque gamer</span><small id="brand"></small></h2>
+    <p class="neon-text" data-cfg="gamer.phrase"></p>
+    <div class="xpbar" aria-hidden="true"><span id="xpFill"></span></div>
+    <div class="stereo">
+      <p class="pixel tiny">Test audio</p>
+      <div class="stereo-row">
+        <button class="btn neon small" data-pan="-1" type="button">◀ Gauche</button>
+        <button class="btn neon small" data-pan="1" type="button">Droite ▶</button>
+      </div>
+    </div>
+    <button class="btn neon" data-next type="button">Continuer</button>
+  </section>
+
+  <!-- 5 · FIN -->
+  <section class="screen" id="s-fin" aria-labelledby="t-fin">
+    <div class="paper letter">
+      <h2 class="sr" id="t-fin">Mon message</h2>
+      <div id="letter"></div>
+      <p class="sign">— <span data-cfg="expediteur">Ton frère</span></p>
+    </div>
+    <div class="recap">
+      <div class="chip"><b>Cadeau n°1</b><span data-cfg="croquis.titre"></span></div>
+      <div class="chip"><b>Cadeau n°2</b><span data-cfg="gamer.titre"></span></div>
+    </div>
+    <button class="btn neon ghost" id="replay" type="button">Rejouer</button>
+  </section>
+</main>
+
+<div class="tear" id="tear" aria-hidden="true"><div class="half hl"></div><div class="half hr"></div></div>
+<noscript><p class="noscript">Active JavaScript pour ouvrir ton carnet.</p></noscript>
+</body>
+</html>

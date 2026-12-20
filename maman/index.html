@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1a10">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Un colis pour toi</title>
+<link rel="preload" href="assets/fonts/playfair-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/caveat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%235a3520'/%3E%3Crect x='7' y='7' width='50' height='50' rx='8' fill='none' stroke='%23f1e4c8' stroke-width='3' stroke-dasharray='5 4'/%3E%3C/svg%3E">
+<script src="config.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <ol class="progress" id="progress" aria-label="Progression"></ol>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Activer ou couper le son">
+    <span class="sound-ico" aria-hidden="true"></span><span>Son</span>
+  </button>
+</header>
+
+<main class="stage" id="app">
+
+  <!-- 0 · LE COLIS -->
+  <section class="screen is-active" id="s-colis" aria-labelledby="t-colis">
+    <div class="parcel" id="parcel">
+      <svg class="laces" viewBox="0 0 320 420" aria-hidden="true">
+        <path class="lace l1" d="M-10 352 C 80 336, 240 368, 330 348"/>
+        <path class="lace l3" d="M160 -10 C 150 120, 170 260, 160 430"/>
+        <g class="knot"><path d="M152 352 C 118 330, 104 300, 128 296 C 146 294, 152 330, 160 350 M168 352 C 202 330, 216 300, 192 296 C 174 294, 168 330, 160 350 M156 356 C 140 380, 136 400, 146 412 M164 356 C 180 380, 186 398, 176 410"/><ellipse cx="160" cy="352" rx="13" ry="10"/></g>
+      </svg>
+      <div class="parcel-inner">
+        <p class="hand small">Colis fait main</p>
+        <h1 class="title" id="t-colis">Pour <span data-cfg="destinataire">Maman</span></h1>
+        <div class="tag"><span data-cfg="etiquette">Ne pas ouvrir avant Noël</span></div>
+      </div>
+    </div>
+    <p class="hand hint">(Bon, d'accord… tu peux.)</p>
+    <button class="btn" id="untie" type="button">Dénouer le lacet</button>
+  </section>
+
+  <!-- 1 · INTRO -->
+  <section class="screen" id="s-intro" aria-labelledby="t-intro">
+    <h2 class="sr" id="t-intro">Quelques mots</h2>
+    <div class="notes" id="notes"></div>
+    <button class="btn later" id="introNext" type="button">Entrer dans l'atelier</button>
+  </section>
+
+  <!-- 2 · VIDÉO -->
+  <section class="screen" id="s-video" aria-labelledby="t-video">
+    <p class="kicker">Un petit message</p>
+    <h2 class="title" id="t-video">Avant d'ouvrir…</h2>
+    <div class="patch video-patch"><div class="frame" id="videoSlot"></div></div>
+    <button class="btn" data-next type="button">Continuer</button>
+  </section>
+
+  <!-- 3 · LES OUTILS -->
+  <section class="screen" id="s-outils" aria-labelledby="t-outils">
+    <p class="kicker">Cadeau n°1</p>
+    <h2 class="title" id="t-outils" data-cfg="cadeau1.titre">Ton kit pour travailler le cuir</h2>
+    <p class="lede" data-cfg="cadeau1.phrase"></p>
+    <ul class="board" id="board"></ul>
+    <button class="btn later" id="toolsNext" type="button">Ce n'est pas fini…</button>
+  </section>
+
+  <!-- 4 · L'ÉPREUVE -->
+  <section class="screen" id="s-quiz" aria-labelledby="t-quiz">
+    <div class="scroll-paper">
+      <p class="med small">Épreuve de culture générale</p>
+      <h2 class="med big" id="t-quiz">Question <span id="qNum">1</span> sur <span id="qTot">3</span></h2>
+      <p class="question" id="qText" aria-live="polite"></p>
+      <div class="answers" id="answers"></div>
+      <div class="seal" id="seal" aria-live="assertive"><span id="sealTxt">C'est pas faux.</span></div>
+    </div>
+  </section>
+
+  <!-- 5 · LE T-SHIRT -->
+  <section class="screen" id="s-tshirt" aria-labelledby="t-tshirt">
+    <p class="kicker">Cadeau n°2</p>
+    <h2 class="title" id="t-tshirt" data-cfg="cadeau2.titre">Le t-shirt qui a réponse à tout</h2>
+    <div class="tshirt drop" aria-hidden="true">
+      <svg viewBox="0 0 300 300">
+        <path class="shirt" d="M95 30 L60 42 L12 88 L42 128 L70 108 L70 280 L230 280 L230 108 L258 128 L288 88 L240 42 L205 30 C 196 52, 176 62, 150 62 C 124 62, 104 52, 95 30 Z"/>
+        <path class="collar" d="M98 32 C 108 52, 128 60, 150 60 C 172 60, 192 52, 202 32"/>
+      </svg>
+      <span class="print" id="shirtPrint">C'EST PAS FAUX</span>
+    </div>
+    <p class="lede rise" data-cfg="cadeau2.phrase"></p>
+    <button class="btn rise" data-next type="button">Un dernier mot</button>
+  </section>
+
+  <!-- 6 · FIN -->
+  <section class="screen" id="s-fin" aria-labelledby="t-fin">
+    <div class="patch letter">
+      <h2 class="sr" id="t-fin">Mon message</h2>
+      <div id="letter"></div>
+      <p class="hand sign">— <span data-cfg="expediteur">Ton fils</span></p>
+    </div>
+    <div class="recap">
+      <div class="chip"><b>Cadeau n°1</b><span data-cfg="cadeau1.titre"></span></div>
+      <div class="chip"><b>Cadeau n°2</b><span data-cfg="cadeau2.titre"></span></div>
+    </div>
+    <button class="btn ghost" id="replay" type="button">Revivre la surprise</button>
+  </section>
+</main>
+<noscript><p class="noscript">Active JavaScript pour ouvrir ton colis.</p></noscript>
+</body>
+</html>

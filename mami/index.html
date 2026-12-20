@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf3e8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>L'heure du thé</title>
+<link rel="preload" href="assets/fonts/cormorant-garamond-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23faf3e8'/%3E%3Cpath d='M14 24h30c0 14-6 22-15 22S14 38 14 24z' fill='%23c96f5b'/%3E%3C/svg%3E">
+<script src="config.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<header class="topbar">
+  <ol class="progress" id="progress" aria-label="Progression"></ol>
+  <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Activer ou couper le son"><span class="sound-ico" aria-hidden="true"></span><span>Son</span></button>
+</header>
+
+<main class="stage">
+  <!-- scène commune : tasse et bouilloire -->
+  <section class="screen is-active" id="s-tea" aria-labelledby="t-tea">
+    <p class="hand" id="kicker">Psst…</p>
+    <h1 class="title" id="t-tea"><span data-cfg="destinataire">Mami</span>, c'est l'heure du thé.</h1>
+
+    <svg class="scene" id="scene" viewBox="0 0 320 280" aria-hidden="true">
+      <defs><clipPath id="cupClip"><path d="M80 130 H240 C 236 200, 206 232, 160 232 C 114 232, 84 200, 80 130 Z"/></clipPath></defs>
+      <g class="steam" id="steam"><path d="M135 118 c -8 -14 8 -22 0 -36 c -8 -14 8 -22 0 -34"/><path d="M160 112 c -8 -14 8 -22 0 -36 c -8 -14 8 -22 0 -34"/><path d="M185 118 c -8 -14 8 -22 0 -36 c -8 -14 8 -22 0 -34"/></g>
+      <ellipse class="saucer" cx="160" cy="242" rx="118" ry="20"/>
+      <ellipse class="saucer-in" cx="160" cy="238" rx="70" ry="10"/>
+      <path class="handle" d="M238 150 c 34 -4 40 44 4 50"/>
+      <path class="cup" d="M80 130 H240 C 236 200, 206 232, 160 232 C 114 232, 84 200, 80 130 Z"/>
+      <g clip-path="url(#cupClip)"><rect class="water" id="water" x="70" y="134" width="180" height="110"/><rect class="liquid" id="liquid" x="70" y="134" width="180" height="110"/></g>
+      <path class="band" d="M84 146 C 120 154, 200 154, 236 146"/>
+      <g class="dots"><circle cx="110" cy="170" r="4"/><circle cx="135" cy="178" r="4"/><circle cx="160" cy="180" r="4"/><circle cx="185" cy="178" r="4"/><circle cx="210" cy="170" r="4"/></g>
+      <ellipse class="rim" cx="160" cy="130" rx="80" ry="10"/>
+      <g class="bag" id="bag"><path class="string" d="M167 44 L 168 112"/><rect class="tag" x="150" y="18" width="34" height="26" rx="3"/><path class="sachet" d="M150 112 h 36 v 40 h -36 z"/></g>
+      <g class="kettle" id="kettle">
+        <path class="stream" id="stream" d="M118 66 C 132 84, 140 104, 146 136"/>
+        <path class="k-body" d="M20 40 C 20 10, 100 10, 100 40 L 106 86 C 106 100, 14 100, 14 86 Z"/>
+        <path class="k-spout" d="M100 56 L 124 62 L 118 70 L 102 70"/>
+        <path class="k-handle" d="M26 26 C 30 -4, 90 -4, 94 26"/>
+        <circle class="k-knob" cx="60" cy="16" r="6"/>
+      </g>
+    </svg>
+
+    <div class="choices" id="choices"></div>
+    <p class="text" id="msg"></p>
+    <div class="timer hidden" id="timer"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="t-bg"/><circle cx="40" cy="40" r="34" class="t-fg" id="tfg"/></svg><b id="tnum"></b></div>
+    <button class="btn" id="action" type="button">Préparer le thé</button>
+  </section>
+
+  <!-- vidéo -->
+  <section class="screen" id="s-video" aria-labelledby="t-video">
+    <h2 class="title small" id="t-video">Un petit message</h2>
+    <div class="frame" id="videoSlot"></div>
+    <button class="btn" data-next type="button">Continuer</button>
+  </section>
+
+  <!-- coffret -->
+  <section class="screen" id="s-gift" aria-labelledby="t-gift">
+    <p class="hand">Et pour accompagner ta tasse…</p>
+    <div class="giftbox" id="giftbox" aria-hidden="true">
+      <div class="gb-lid"><span class="ribbon-v"></span><span class="bow"></span></div>
+      <div class="gb-base"><div class="sachets" id="sachets"></div></div>
+    </div>
+    <div class="reveal later" id="reveal">
+      <p class="kicker">Ton cadeau</p>
+      <h2 class="title small" id="t-gift" data-cfg="cadeau.titre">Un coffret de thé</h2>
+      <p class="text" data-cfg="cadeau.phrase"></p>
+    </div>
+    <button class="btn" id="openGift" type="button">Ouvrir le coffret</button>
+    <button class="btn later" id="giftNext" data-next type="button">Un petit mot</button>
+  </section>
+
+  <!-- fin -->
+  <section class="screen" id="s-fin" aria-labelledby="t-fin">
+    <div class="letter">
+      <h2 class="sr" id="t-fin">Mon message</h2>
+      <div id="letter"></div>
+      <p class="sign">— <span data-cfg="expediteur">Ton petit-fils</span></p>
+    </div>
+    <button class="btn ghost" id="replay" type="button">Recommencer</button>
+  </section>
+</main>
+<noscript><p class="noscript">Active JavaScript pour préparer le thé.</p></noscript>
+</body>
+</html>

@@ -21,6 +21,11 @@ window.CFG = {
     "Alors cette année, on t'a préparé un atelier."
   ],
 
+  /* ---------- Musique ----------
+     fichier : laisse "" pour ne pas en mettre.
+     depart  : "debut" = dès « Dénouer le lacet », "epreuve" = au début du quiz */
+  musique: { fichier: "assets/audio/musique.mp3", depart: "debut" },
+
   /* ---------- Vidéo (facultatif) ----------
      Laisse fichier: "" pour sauter cette étape.
      Sinon : fichier: "assets/video/message.mp4" */

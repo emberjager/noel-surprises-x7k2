@@ -25,6 +25,10 @@ window.CFG = {
     phrase: "Des parfums à découvrir, un sachet après l'autre. Pour faire durer le plaisir… et les moments à deux."
   },
 
+  /* ---------- Musique ----------
+     Démarre avec « Préparer le thé ». Laisse fichier: "" pour ne pas en mettre. */
+  musique: { fichier: "assets/audio/musique.mp3" },
+
   /* ---------- Vidéo (facultatif) ----------
      Laisse fichier: "" pour sauter cette étape. */
   video: { fichier: "", affiche: "" },

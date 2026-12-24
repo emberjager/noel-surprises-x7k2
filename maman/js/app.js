@@ -35,10 +35,20 @@
   function next() { var i = ORDER.indexOf(current); if (i < ORDER.length - 1) go(ORDER[i + 1]); }
   $$("[data-next]").forEach(function (b) { b.addEventListener("click", function () { S.click(); next(); }); });
 
+  /* ---------- musique : continue de page en page, en boucle ---------- */
+  var mus = null, M = C.musique || {};
+  if (M.fichier) { mus = new Audio(M.fichier); mus.preload = "auto"; mus.loop = true; mus.volume = .75; }
+  function lancerMusique() {
+    if (!mus || !mus.paused) return;
+    var p = mus.play();
+    // refusé par le téléphone : nouvel essai au prochain toucher
+    if (p && p.catch) p.catch(function (e) { if (e && e.name === "NotAllowedError") addEventListener("click", lancerMusique, { once: true }); });
+  }
+
   /* ---------- son ---------- */
   var sb = $("#soundToggle"), son = C.sonActiveParDefaut !== false;
   try { var sv = localStorage.getItem("maman-son"); if (sv !== null) son = sv === "1"; } catch (e) {}
-  function setSon(v) { son = v; S.set(v); sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("maman-son", v ? "1" : "0"); } catch (e) {} }
+  function setSon(v) { son = v; S.set(v); if (mus) mus.muted = !v; sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("maman-son", v ? "1" : "0"); } catch (e) {} }
   setSon(son);
   sb.addEventListener("click", function () { S.unlock(); setSon(!son); S.click(); });
   ["pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { S.unlock(); }, { once: true }); });
@@ -70,6 +80,7 @@
   var parcel = $("#parcel"), untie = $("#untie");
   untie.addEventListener("click", async function () {
     if (untie.disabled) return; untie.disabled = true;
+    if (M.depart !== "epreuve") lancerMusique();
     S.whoosh(); parcel.classList.add("open");
     if (navigator.vibrate) navigator.vibrate(30);
     await wait(1100); S.thump(.6);
@@ -160,7 +171,7 @@
     var last = qi === Q.length - 1;
     sealTxt.textContent = last ? VERDICTS[2] : VERDICTS[Math.min(qi, 1)];
     seal.className = "seal" + (last ? " final" : ""); void seal.offsetWidth; seal.classList.add("on");
-    await wait(260); S.thump(1); S.fanfare(last);
+    await wait(260); S.thump(1); if (!mus || mus.paused) S.fanfare(last);
     if (navigator.vibrate) navigator.vibrate(last ? [60, 40, 120] : 40);
     if (last) { var p = $(".scroll-paper"); p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); }
     await wait(last ? 2300 : 1500);
@@ -169,7 +180,7 @@
     seal.className = "seal";
     if (last) next(); else { qi++; showQ(); }
   }
-  enter.quiz = function () { qi = 0; if (Q.length) showQ(); else next(); };
+  enter.quiz = function () { lancerMusique(); qi = 0; if (Q.length) showQ(); else next(); };
 
   /* ---------- 5 · t-shirt ---------- */
   enter.tshirt = function () {
@@ -181,6 +192,7 @@
   /* ---------- 6 · fin ---------- */
   enter.fin = function () { burst(40); };
   $("#replay").addEventListener("click", function () {
-    S.click(); parcel.classList.remove("open", "leave"); untie.disabled = false; go("colis");
+    S.click(); if (mus) { mus.pause(); mus.currentTime = 0; }
+    parcel.classList.remove("open", "leave"); untie.disabled = false; go("colis");
   });
 })();

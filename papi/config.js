@@ -35,6 +35,10 @@ window.CFG = {
     livres: ["Casse-tête", "Énigmes"]     // texte écrit sur la couverture des deux livres dessinés
   },
 
+  /* ---------- Musique ----------
+     Démarre avec « Je relève le défi ». Laisse fichier: "" pour ne pas en mettre. */
+  musique: { fichier: "assets/audio/musique.mp3" },
+
   /* ---------- Vidéo (facultatif) ----------
      Laisse fichier: "" pour sauter cette étape. */
   video: { fichier: "", affiche: "" },

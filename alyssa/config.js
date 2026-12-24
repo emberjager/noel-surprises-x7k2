@@ -36,6 +36,14 @@ window.CFG = {
     phrase: "Pour accrocher tes clés… et ton opinion."
   },
 
+  /* ---------- Musiques ----------
+     Une par ambiance. Laisse "" pour ne pas en mettre. */
+  musiques: {
+    zen:       "assets/audio/zen.mp3",         // de la méditation au bonsaï
+    cochon:    "assets/audio/cochon.mp3",      // le cochon qui aspire les jaunes
+    porteCles: "assets/audio/porte-cles.mp3"   // les porte-clés, jusqu'au message final
+  },
+
   /* ---------- Vidéo (facultatif) ----------
      Laisse fichier: "" pour sauter cette étape. */
   video: { fichier: "", affiche: "" },

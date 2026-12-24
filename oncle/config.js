@@ -28,6 +28,11 @@ window.CFG = {
     couverture: ["ALBATOR", "L'INTÉGRALE"]   // texte écrit sur la couverture du livre dessiné
   },
 
+  /* ---------- Musique ----------
+     fichier : laisse "" pour ne pas en mettre.
+     depart  : "debut" = dès « Décoder le message », "revelation" = quand le cadeau apparaît */
+  musique: { fichier: "assets/audio/musique.mp3", depart: "debut" },
+
   /* ---------- Vidéo (facultatif) ----------
      Laisse fichier: "" pour sauter cette étape. */
   video: { fichier: "", affiche: "" },

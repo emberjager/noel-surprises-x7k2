@@ -34,10 +34,21 @@
   function next() { var i = ORDER.indexOf(current); if (i < ORDER.length - 1) go(ORDER[i + 1]); }
   $$("[data-next]").forEach(function (b) { b.addEventListener("click", function () { S.click(); next(); }); });
 
+  /* musique : continue de page en page, en boucle */
+  var mus = null, M = C.musique || {};
+  if (M.fichier) { mus = new Audio(M.fichier); mus.preload = "auto"; mus.loop = true; mus.volume = .75; }
+  function lancerMusique() {
+    if (!mus || !mus.paused) return;
+    var p = mus.play();
+    // refusé par le téléphone : nouvel essai au prochain toucher
+    if (p && p.catch) p.catch(function (e) { if (e && e.name === "NotAllowedError") addEventListener("click", lancerMusique, { once: true }); });
+  }
+  function jingle() { if (!mus || mus.paused) S.theme(); }
+
   /* son */
   var sb = $("#soundToggle"), son = C.sonActiveParDefaut !== false;
   try { var sv = localStorage.getItem("oncle-son"); if (sv !== null) son = sv === "1"; } catch (e) {}
-  function setSon(v) { son = v; S.set(v); sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("oncle-son", v ? "1" : "0"); } catch (e) {} }
+  function setSon(v) { son = v; S.set(v); if (mus) mus.muted = !v; sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("oncle-son", v ? "1" : "0"); } catch (e) {} }
   setSon(son);
   sb.addEventListener("click", function () { S.unlock(); setSon(!son); S.click(); });
   ["pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { S.unlock(); }, { once: true }); });
@@ -63,7 +74,7 @@
   if (!reduce) requestAnimationFrame(frame); else { cx.fillStyle = "#04060f"; cx.fillRect(0, 0, W, H); }
 
   /* 0 · signal */
-  $("#decode").addEventListener("click", async function () { S.statik(); warp(true); await wait(900); warp(false); next(); });
+  $("#decode").addEventListener("click", async function () { if (M.depart !== "revelation") lancerMusique(); S.statik(); warp(true); await wait(900); warp(false); next(); });
 
   /* 1 · journal */
   enter.log = async function () {
@@ -125,7 +136,7 @@
   async function cleared() {
     var ship = $(".ship", field); await wait(500);
     ship.style.transition = "transform 1s cubic-bezier(.6,0,.4,1)"; ship.style.transform = "translateY(-" + (field.clientHeight + 40) + "px)";
-    warp(true); S.theme(); await wait(1200); warp(false); next();
+    warp(true); jingle(); await wait(1200); warp(false); next();
   }
 
   /* vidéo */
@@ -177,9 +188,9 @@
     box.innerHTML = ""; var t = el("div", "tome");
     t.innerHTML = '<svg viewBox="0 0 48 48" style="color:#f2c14e">' + SKULL + "</svg>";
     t.appendChild(el("b", "", cov[0] || "")); if (cov[1]) t.appendChild(el("span", "", cov[1]));
-    box.appendChild(t); S.theme();
+    box.appendChild(t); lancerMusique(); jingle();
   };
 
   /* 6 · fin */
-  $("#replay").addEventListener("click", function () { S.click(); go("signal"); });
+  $("#replay").addEventListener("click", function () { S.click(); if (mus) { mus.pause(); mus.currentTime = 0; } go("signal"); });
 })();

@@ -34,10 +34,33 @@
   $$("[data-next]").forEach(function (b) { b.addEventListener("click", function () { S.click(); next(); }); });
   function show(sel) { $(sel).classList.add("shown"); }
 
+  /* musiques : un seul lecteur (débloqué au premier toucher), un morceau par ambiance, en boucle */
+  var M = C.musiques || {}, mus = new Audio(), pretes = {}, minuteur = 0;
+  mus.loop = true; mus.preload = "auto";
+  function jouer() {
+    if (!mus.src || !mus.paused) return;
+    var p = mus.play();
+    // refusé par le téléphone : nouvel essai au prochain toucher
+    if (p && p.catch) p.catch(function (e) { if (e && e.name === "NotAllowedError") addEventListener("click", jouer, { once: true }); });
+  }
+  function couper() { clearTimeout(minuteur); mus.pause(); }
+  function musique(nom, delai) {
+    couper(); if (!M[nom]) return;
+    function lancer() { mus.src = pretes[nom] || M[nom]; mus.volume = nom === "zen" ? .6 : .75; jouer(); }
+    if (delai) minuteur = setTimeout(lancer, delai); else lancer();
+  }
+  // télécharge les morceaux suivants pendant la partie zen, pour des enchaînements immédiats
+  function precharger() {
+    ["cochon", "porteCles"].forEach(function (nom) {
+      if (!M[nom] || pretes[nom] || !window.fetch) return;
+      fetch(M[nom]).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { pretes[nom] = URL.createObjectURL(b); }).catch(function () {});
+    });
+  }
+
   /* son */
   var sb = $("#soundToggle"), son = C.sonActiveParDefaut !== false;
   try { var sv = localStorage.getItem("alyssa-son"); if (sv !== null) son = sv === "1"; } catch (e) {}
-  function setSon(v) { son = v; S.set(v); sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("alyssa-son", v ? "1" : "0"); } catch (e) {} }
+  function setSon(v) { son = v; S.set(v); mus.muted = !v; sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("alyssa-son", v ? "1" : "0"); } catch (e) {} }
   setSon(son);
   sb.addEventListener("click", function () { S.unlock(); setSon(!son); S.click(); });
   ["pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { S.unlock(); }, { once: true }); });
@@ -64,7 +87,7 @@
   }
 
   /* 0 · accueil */
-  $("#startZen").addEventListener("click", function () { S.bowl(); go("breathe"); });
+  $("#startZen").addEventListener("click", function () { musique("zen"); precharger(); S.bowl(); go("breathe"); });
 
   /* 1 · respiration */
   var breathing = false;
@@ -136,7 +159,7 @@
   /* 4 · chaos : le cochon */
   var eggs = Math.max(1, +((C.cadeau2 && C.cadeau2.oeufs) || 3)), eaten = 0, busy = false, yolk = $("#yolk"), pig = $("#pig");
   enter.pig = function () {
-    document.body.className = "chaos"; S.scratch(); burst(50);
+    document.body.className = "chaos"; musique("cochon", 1600); S.scratch(); burst(50);
     eaten = 0; busy = false; yolk.classList.remove("suck");
     $("#pigCount").textContent = "Touche le cochon pour qu'il aspire le jaune";
   };
@@ -152,7 +175,7 @@
       yolk.style.transition = "none"; yolk.classList.remove("suck"); void yolk.getBBox(); yolk.style.transition = "";
       S.oink(); busy = false; return;
     }
-    S.oink(); setTimeout(S.oink, 280); S.fanfare(); burst(110);
+    S.oink(); setTimeout(S.oink, 280); if (mus.paused) S.fanfare(); burst(110);
     $("#pigCount").textContent = "Le cochon est rassasié. Pour l'instant.";
     show("#gift2"); await wait(800); show("#pigNext"); busy = false;
   }
@@ -162,6 +185,7 @@
   /* 5 · censure */
   var tries = 0, unc = $("#uncensor"), LABELS = ["Retirer la censure", "Retirer la censure. Vraiment.", "S'il te plaît ?"];
   enter.censor = function () {
+    musique("porteCles");
     tries = 0; unc.textContent = LABELS[0]; unc.style.display = "";
     ["#bar1", "#bar2", "#bar3"].forEach(function (s) { $(s).classList.remove("fall", "show", "wiggle"); });
   };
@@ -172,7 +196,7 @@
     else if (tries === 3) {
       var b3 = $("#bar3"); b3.classList.remove("wiggle"); void b3.offsetWidth; b3.classList.add("wiggle");
       S.bip(true); unc.style.display = "none"; await wait(500);
-      S.fanfare(); burst(120); show("#gift3"); await wait(800); show("#censorNext");
+      if (mus.paused) S.fanfare(); burst(120); show("#gift3"); await wait(800); show("#censorNext");
     }
   });
   $("#censorNext").addEventListener("click", function () { S.click(); next(); });
@@ -180,7 +204,7 @@
   /* 6 · fin */
   enter.fin = function () { burst(60); };
   $("#replay").addEventListener("click", function () {
-    S.click(); document.body.className = "calm"; buildTree();
+    S.click(); couper(); document.body.className = "calm"; buildTree();
     $("#treeHint").textContent = "Touche pour ajouter une brique";
     $("#bonsaiKicker").textContent = "Tu es parfaitement zen. Maintenant, fais pousser ton arbre.";
     $$(".later.shown").forEach(function (e) { e.classList.remove("shown"); });

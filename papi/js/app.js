@@ -29,9 +29,19 @@
   function next() { var i = ORDER.indexOf(current); if (i < ORDER.length - 1) go(ORDER[i + 1]); }
   $$("[data-next]").forEach(function (b) { b.addEventListener("click", function () { S.click(); next(); }); });
 
+  /* musique : continue de page en page, en boucle */
+  var mus = null, M = C.musique || {};
+  if (M.fichier) { mus = new Audio(M.fichier); mus.preload = "auto"; mus.loop = true; mus.volume = .75; }
+  function lancerMusique() {
+    if (!mus || !mus.paused) return;
+    var p = mus.play();
+    // refusé par le téléphone : nouvel essai au prochain toucher
+    if (p && p.catch) p.catch(function (e) { if (e && e.name === "NotAllowedError") addEventListener("click", lancerMusique, { once: true }); });
+  }
+
   var sb = $("#soundToggle"), son = C.sonActiveParDefaut !== false;
   try { var sv = localStorage.getItem("papi-son"); if (sv !== null) son = sv === "1"; } catch (e) {}
-  function setSon(v) { son = v; S.set(v); sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("papi-son", v ? "1" : "0"); } catch (e) {} }
+  function setSon(v) { son = v; S.set(v); if (mus) mus.muted = !v; sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("papi-son", v ? "1" : "0"); } catch (e) {} }
   setSon(son);
   sb.addEventListener("click", function () { S.unlock(); setSon(!son); S.click(); });
   ["pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { S.unlock(); }, { once: true }); });
@@ -59,7 +69,7 @@
   }
   drawLocks($("#locksHome"), 0);
 
-  $("#startBtn").addEventListener("click", function () { S.click(); next(); });
+  $("#startBtn").addEventListener("click", function () { lancerMusique(); S.click(); next(); });
 
   /* vidéo */
   var vidDone = false;
@@ -110,5 +120,5 @@
     await wait(700); $("#chestNext").classList.add("shown");
   };
 
-  $("#replay").addEventListener("click", function () { S.click(); go("home"); });
+  $("#replay").addEventListener("click", function () { S.click(); if (mus) { mus.pause(); mus.currentTime = 0; } go("home"); });
 })();

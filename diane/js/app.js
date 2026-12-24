@@ -31,10 +31,37 @@
   function next() { var i = ORDER.indexOf(current); if (i < ORDER.length - 1) go(ORDER[i + 1]); }
   $$("[data-next]").forEach(function (b) { b.addEventListener("click", function () { S.click(); next(); }); });
 
+  /* musiques : un seul lecteur (débloqué au premier toucher), un morceau par ambiance, en boucle */
+  var M = C.musiques || {}, mus = new Audio(), pretes = {}, minuteur = 0, reprise = 0;
+  mus.loop = true; mus.preload = "auto"; mus.volume = .75;
+  function jouer() {
+    if (!mus.src || !mus.paused) return;
+    var p = mus.play();
+    // refusé par le téléphone : nouvel essai au prochain toucher
+    if (p && p.catch) p.catch(function (e) { if (e && e.name === "NotAllowedError") addEventListener("click", jouer, { once: true }); });
+  }
+  function couper() { clearTimeout(minuteur); clearTimeout(reprise); reprise = 0; mus.pause(); }
+  function musique(nom, delai) {
+    couper(); if (!M[nom]) return;
+    function lancer() { mus.src = pretes[nom] || M[nom]; jouer(); }
+    if (delai) minuteur = setTimeout(lancer, delai); else lancer();
+  }
+  // met la musique en pause le temps du test gauche / droite
+  function pauseCourte(ms) {
+    if (mus.paused && !reprise) return;
+    mus.pause(); clearTimeout(reprise);
+    reprise = setTimeout(function () { reprise = 0; jouer(); }, ms);
+  }
+  // télécharge le second morceau pendant la partie dessin, pour un départ immédiat
+  function precharger(nom) {
+    if (!M[nom] || pretes[nom] || !window.fetch) return;
+    fetch(M[nom]).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { pretes[nom] = URL.createObjectURL(b); }).catch(function () {});
+  }
+
   /* son */
   var sb = $("#soundToggle"), son = C.sonActiveParDefaut !== false;
   try { var sv = localStorage.getItem("diane-son"); if (sv !== null) son = sv === "1"; } catch (e) {}
-  function setSon(v) { son = v; S.set(v); sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("diane-son", v ? "1" : "0"); } catch (e) {} }
+  function setSon(v) { son = v; S.set(v); mus.muted = !v; sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("diane-son", v ? "1" : "0"); } catch (e) {} }
   setSon(son);
   sb.addEventListener("click", function () { S.unlock(); setSon(!son); S.click(); });
   ["pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { S.unlock(); }, { once: true }); });
@@ -62,6 +89,7 @@
   var book = $("#book"), openBtn = $("#openBook");
   openBtn.addEventListener("click", async function () {
     if (openBtn.disabled) return; openBtn.disabled = true; openBtn.style.visibility = "hidden";
+    musique("dessin"); precharger("casque");
     S.flip(); book.classList.add("open"); await wait(1000); book.classList.add("zoom"); await wait(450); next();
   });
 
@@ -144,7 +172,7 @@
   $("#tearBtn").addEventListener("click", async function () {
     var b = this; if (b.disabled) return; b.disabled = true;
     tear.classList.remove("go"); tear.classList.add("on");
-    document.body.className = "mode-neon";
+    document.body.className = "mode-neon"; couper();
     next();
     await wait(80); S.tear(); tear.classList.add("go");
     await wait(1050); tear.classList.remove("on", "go"); b.disabled = false;
@@ -185,28 +213,28 @@
   var hs = $(".headset"), toast = $("#toast"), eqT = null;
   $$(".hs", hs).forEach(function (p) { try { p.style.setProperty("--len", Math.ceil(p.getTotalLength())); } catch (e) {} });
   enter.gamer = async function () {
-    hs.classList.remove("lit", "glow"); $("#xpFill").style.width = "0"; toast.classList.remove("on");
+    hs.classList.remove("lit", "glow"); $("#xpFill").style.width = "0"; musique("casque", 1600); toast.classList.remove("on");
     await wait(200); hs.classList.add("lit");
     await wait(1400); hs.classList.add("glow");
-    var dur = S.riff(); runEq(dur || 3);
-    await wait(300); toast.classList.add("on"); S.achievement(); burst(50); $("#xpFill").style.width = "100%";
+    var dur = M.casque ? 3 : S.riff(); runEq(dur || 3);
+    await wait(300); toast.classList.add("on"); if (!M.casque) S.achievement(); burst(50); $("#xpFill").style.width = "100%";
     if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
     await wait(3600); toast.classList.remove("on");
   };
   function runEq(sec) {
     var bars = $$(".eq i"), end = Date.now() + sec * 1000; clearInterval(eqT);
     eqT = setInterval(function () {
-      var live = Date.now() < end;
+      var live = Date.now() < end || (current === "gamer" && !!M.casque && !mus.paused);
       bars.forEach(function (b, i) { b.style.height = (live ? 15 + Math.random() * 85 * (1 - Math.abs(i - 5.5) / 9) : 20) + "%"; });
       if (!live) clearInterval(eqT);
     }, 90);
   }
-  $$("[data-pan]").forEach(function (b) { b.addEventListener("click", function () { var side = +b.getAttribute("data-pan"); S.pan(side); runEq(.5); }); });
+  $$("[data-pan]").forEach(function (b) { b.addEventListener("click", function () { var side = +b.getAttribute("data-pan"); pauseCourte(900); S.pan(side); runEq(.5); }); });
 
   /* 5 · fin */
   enter.fin = function () { burst(70); };
   $("#replay").addEventListener("click", function () {
-    S.click(); document.body.className = "mode-paper";
+    S.click(); couper(); document.body.className = "mode-paper";
     book.classList.remove("open", "zoom"); openBtn.disabled = false; openBtn.style.visibility = "";
     $$(".drawn").forEach(function (e) { e.classList.remove("drawn"); });
     $$(".later.shown").forEach(function (e) { e.classList.remove("shown"); });

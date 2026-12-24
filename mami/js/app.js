@@ -28,9 +28,19 @@
   function next() { var i = ORDER.indexOf(current); if (i < ORDER.length - 1) go(ORDER[i + 1]); }
   $$("[data-next]").forEach(function (b) { b.addEventListener("click", function () { S.click(); next(); }); });
 
+  /* musique : continue de page en page, en boucle */
+  var mus = null, M = C.musique || {};
+  if (M.fichier) { mus = new Audio(M.fichier); mus.preload = "auto"; mus.loop = true; mus.volume = .75; }
+  function lancerMusique() {
+    if (!mus || !mus.paused) return;
+    var p = mus.play();
+    // refusé par le téléphone : nouvel essai au prochain toucher
+    if (p && p.catch) p.catch(function (e) { if (e && e.name === "NotAllowedError") addEventListener("click", lancerMusique, { once: true }); });
+  }
+
   var sb = $("#soundToggle"), son = C.sonActiveParDefaut !== false;
   try { var sv = localStorage.getItem("mami-son"); if (sv !== null) son = sv === "1"; } catch (e) {}
-  function setSon(v) { son = v; S.set(v); sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("mami-son", v ? "1" : "0"); } catch (e) {} }
+  function setSon(v) { son = v; S.set(v); if (mus) mus.muted = !v; sb.setAttribute("aria-pressed", v ? "true" : "false"); try { localStorage.setItem("mami-son", v ? "1" : "0"); } catch (e) {} }
   setSon(son);
   sb.addEventListener("click", function () { S.unlock(); setSon(!son); S.click(); });
   ["pointerdown", "keydown"].forEach(function (ev) { addEventListener(ev, function () { S.unlock(); }, { once: true }); });
@@ -75,7 +85,7 @@
   }
   action.addEventListener("click", async function () {
     if (busy) return;
-    if (step === 0) { S.click(); step = 1; showChoices(); return; }
+    if (step === 0) { lancerMusique(); S.click(); step = 1; showChoices(); return; }
     if (step === 2) {
       busy = true; action.disabled = true; msg.textContent = "Doucement…";
       scene.classList.add("pouring"); S.pour(3.2); await wait(400); scene.classList.add("filled");
@@ -120,6 +130,6 @@
     await wait(700); $("#giftNext").classList.add("shown");
   });
 
-  $("#replay").addEventListener("click", function () { S.click(); reset(); go("tea"); });
+  $("#replay").addEventListener("click", function () { S.click(); if (mus) { mus.pause(); mus.currentTime = 0; } reset(); go("tea"); });
   reset();
 })();

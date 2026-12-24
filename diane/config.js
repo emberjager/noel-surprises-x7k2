@@ -32,6 +32,13 @@ window.CFG = {
     xp: "+1000 XP"
   },
 
+  /* ---------- Musiques ----------
+     Une par ambiance. Laisse "" pour ne pas en mettre. */
+  musiques: {
+    dessin: "assets/audio/dessin.mp3",   // du carnet jusqu'à la page déchirée
+    casque: "assets/audio/casque.mp3"    // quand le casque s'allume, jusqu'au message final
+  },
+
   /* ---------- Vidéo (facultatif) ----------
      Laisse fichier: "" pour sauter cette étape. */
   video: { fichier: "", affiche: "" },
